@@ -1,0 +1,479 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-mid:#378ADD;--blue-text:#0C447C;--green:#3B6D11;--green-light:#EAF3DE;--green-text:#27500A;--amber:#854F0B;--amber-light:#FAEEDA;--amber-text:#633806;--red:#A32D2D;--red-light:#FCEBEB;--red-text:#791F1F;--teal:#0F6E56;--teal-light:#E1F5EE;--teal-text:#085041}
+body{font-family:var(--font-sans,'system-ui',sans-serif);color:var(--color-text-primary)}
+.app{padding:1rem 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px}
+.topbar-title{font-size:18px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:var(--blue);color:#E6F1FB;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-text);color:#E6F1FB}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{color:var(--red);border-color:#F09595}
+.btn-danger:hover{background:var(--red-light)}
+
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md,8px);padding:10px 14px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+
+.tmpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:1.25rem}
+.tmpl-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg,12px);padding:1rem;cursor:pointer}
+.tmpl-card:hover{border-color:var(--color-border-primary)}
+.tmpl-card.sel{border:2px solid var(--blue)}
+.tc-icon{width:34px;height:34px;border-radius:var(--border-radius-md,8px);background:var(--blue-light);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.tc-icon i{color:var(--blue-text);font-size:17px}
+.tc-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.tc-type{font-size:11px;color:var(--color-text-secondary)}
+.tc-stats{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:3px}
+.b-blue{background:var(--blue-light);color:var(--blue-text)}
+.b-green{background:var(--green-light);color:var(--green-text)}
+.b-amber{background:var(--amber-light);color:var(--amber-text)}
+.b-red{background:var(--red-light);color:var(--red-text)}
+.b-teal{background:var(--teal-light);color:var(--teal-text)}
+.add-tmpl{border:0.5px dashed var(--color-border-secondary);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px}
+.add-tmpl i{font-size:22px;color:var(--color-text-secondary)}
+.add-tmpl span{font-size:12px;color:var(--color-text-secondary)}
+
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg,12px);padding:1.25rem;display:none}
+.panel.open{display:block}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.panel-head input{flex:1;min-width:140px;font-size:16px;font-weight:500;border:none;border-bottom:1px solid var(--color-border-tertiary);padding:3px 0;background:transparent;color:var(--color-text-primary);outline:none}
+.panel-head input:focus{border-bottom-color:var(--blue)}
+
+.tabs{display:flex;gap:2px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1rem}
+.tab{padding:7px 12px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.tpan{display:none}.tpan.on{display:block}
+
+.sec-hd{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin:1rem 0 8px}
+.sec-hd:first-child{margin-top:0}
+
+.task-row{display:grid;grid-template-columns:22px 1fr 110px 70px 70px 52px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.task-row input{font-size:13px;padding:5px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none;width:100%}
+.task-row input:focus{border-color:var(--blue)}
+.task-row select{font-size:12px;padding:5px 6px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none;width:100%}
+.task-row select:focus{border-color:var(--blue)}
+.tn{width:22px;height:22px;border-radius:50%;background:var(--blue-light);color:var(--blue-text);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.col-hd{font-size:11px;color:var(--color-text-secondary);padding:0 2px}
+
+.check-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.check-row input{flex:1;font-size:13px;padding:5px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+.check-row input:focus{border-color:var(--blue)}
+.check-row select{font-size:12px;padding:5px 6px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none;width:90px}
+.chk{width:16px;height:16px;border:1.5px solid var(--color-border-secondary);border-radius:3px;flex-shrink:0}
+
+.gantt-wrap{overflow-x:auto;margin-top:6px}
+.gantt-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.gantt-tbl th{font-size:11px;color:var(--color-text-secondary);text-align:left;padding:4px 6px;border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400}
+.gantt-tbl td{padding:4px 6px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;vertical-align:middle}
+.gbar-wrap{position:relative;height:16px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.gbar{position:absolute;top:0;height:100%;border-radius:4px;background:var(--blue);opacity:0.75}
+.gbar-prog{position:absolute;top:0;height:100%;border-radius:4px;background:var(--green);opacity:0.9}
+
+.progress-wrap{background:var(--color-background-secondary);border-radius:20px;height:6px;overflow:hidden;flex:1}
+.progress-bar{height:100%;border-radius:20px;background:var(--green)}
+
+.add-row{display:flex;align-items:center;gap:5px;margin-top:6px;color:var(--color-text-secondary);cursor:pointer;font-size:12px}
+.add-row:hover{color:var(--blue)}
+.add-row i{font-size:15px}
+
+.modal-bg{display:none;align-items:center;justify-content:center;min-height:300px;background:rgba(0,0,0,0.25);border-radius:var(--border-radius-lg,12px);margin-top:1rem}
+.modal-bg.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg,12px);padding:1.5rem;width:360px;border:0.5px solid var(--color-border-tertiary);max-width:100%}
+.modal h2{font-size:15px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+.modal label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:3px;margin-top:10px}
+.modal input,.modal select{width:100%;font-size:13px;padding:7px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+.modal input:focus,.modal select:focus{border-color:var(--blue)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+</style>
+
+<h2 class="sr-only">Assembly manufacturing project template manager with Gantt chart, task tracker, and quality checklist</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title"><i class="ti ti-building-factory-2" aria-hidden="true" style="font-size:20px;color:var(--blue)"></i>Assembly Manufacturing Templates</div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" onclick="sendPrompt('Can you suggest more assembly tasks for manufacturing projects?')"><i class="ti ti-sparkles" aria-hidden="true"></i> AI suggestions ↗</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i> New template</button>
+    </div>
+  </div>
+
+  <div class="metric-row" id="metricRow"></div>
+  <div class="tmpl-grid" id="tmplGrid"></div>
+  <div class="panel" id="editorPanel">
+    <div class="panel-head">
+      <input type="text" id="tName" placeholder="Template name..." oninput="updateName(this.value)">
+      <span id="tTypeBadge" class="badge b-blue"></span>
+      <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="duplicateT()"><i class="ti ti-copy" aria-hidden="true"></i> Duplicate</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteT()"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" onclick="switchTab('tasks',this)"><i class="ti ti-list-numbers" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Assembly tasks</div>
+      <div class="tab" onclick="switchTab('quality',this)"><i class="ti ti-circle-check" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Quality checklist</div>
+      <div class="tab" onclick="switchTab('gantt',this)"><i class="ti ti-timeline" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Gantt / timeline</div>
+      <div class="tab" onclick="switchTab('team',this)"><i class="ti ti-users" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i>Team</div>
+    </div>
+    <div class="tpan on" id="tab-tasks">
+      <div style="display:grid;grid-template-columns:22px 1fr 110px 70px 70px 52px 30px;gap:6px;margin-bottom:4px">
+        <span></span>
+        <span class="col-hd">Task description</span>
+        <span class="col-hd">Responsible</span>
+        <span class="col-hd">Start (day)</span>
+        <span class="col-hd">Duration</span>
+        <span class="col-hd">% Done</span>
+        <span></span>
+      </div>
+      <div id="taskList"></div>
+      <div class="add-row" onclick="addTask()"><i class="ti ti-plus" aria-hidden="true"></i> Add task</div>
+    </div>
+    <div class="tpan" id="tab-quality">
+      <div class="sec-hd">Inspection checkpoints</div>
+      <div id="checkList"></div>
+      <div class="add-row" onclick="addCheck()"><i class="ti ti-plus" aria-hidden="true"></i> Add checkpoint</div>
+    </div>
+    <div class="tpan" id="tab-gantt">
+      <div id="ganttView"></div>
+    </div>
+    <div class="tpan" id="tab-team">
+      <div class="sec-hd">Team members</div>
+      <div id="teamList"></div>
+      <div class="add-row" onclick="addMember()"><i class="ti ti-plus" aria-hidden="true"></i> Add member</div>
+    </div>
+  </div>
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h2>New assembly template</h2>
+      <label>Template name</label>
+      <input type="text" id="mName" placeholder="e.g. Engine Block Assembly">
+      <label>Assembly type</label>
+      <select id="mType">
+        <option>Mechanical assembly</option>
+        <option>Welded structure</option>
+        <option>Hydraulic system</option>
+        <option>Pneumatic system</option>
+        <option>Electrical assembly</option>
+        <option>Robotic cell setup</option>
+        <option>Conveyor system</option>
+        <option>Custom</option>
+      </select>
+      <label>Total planned days</label>
+      <input type="number" id="mDays" value="30" min="5">
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="createT()">Create template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUS_COLORS = {'not started':'b-amber','in progress':'b-blue','complete':'b-green','on hold':'b-red'};
+const TYPE_ICONS = {'Mechanical assembly':'ti-settings','Welded structure':'ti-flame','Hydraulic system':'ti-droplet','Pneumatic system':'ti-wind','Electrical assembly':'ti-bolt','Robotic cell setup':'ti-robot','Conveyor system':'ti-arrow-move-right','Custom':'ti-box'};
+
+let templates = [
+  {id:1,name:'Engine Block Assembly',type:'Mechanical assembly',totalDays:32,
+   tasks:[
+    {desc:'Receive & inspect all components vs BOM',resp:'Mike Hansen',start:0,dur:2,prog:100,status:'complete'},
+    {desc:'Clean and pre-treat all machined surfaces',resp:'Karen Tanaka',start:2,dur:1,prog:100,status:'complete'},
+    {desc:'Install crankshaft & main bearings',resp:'Carlos Vega',start:3,dur:3,prog:80,status:'in progress'},
+    {desc:'Mount cylinder liners & piston assemblies',resp:'Carlos Vega',start:6,dur:4,prog:50,status:'in progress'},
+    {desc:'Install camshaft & timing chain',resp:'Mike Hansen',start:9,dur:3,prog:20,status:'in progress'},
+    {desc:'Fit cylinder head & torque to spec',resp:'Karen Tanaka',start:11,dur:2,prog:0,status:'not started'},
+    {desc:'Install oil pump & sump',resp:'Carlos Vega',start:13,dur:2,prog:0,status:'not started'},
+    {desc:'Fit cooling system components',resp:'Mike Hansen',start:14,dur:3,prog:0,status:'not started'},
+    {desc:'Attach electrical harness & sensors',resp:'Karen Tanaka',start:16,dur:3,prog:0,status:'not started'},
+    {desc:'Final leak test & compression check',resp:'Carlos Vega',start:19,dur:2,prog:0,status:'not started'},
+   ],
+   checks:[
+    {text:'Dimensional tolerance verification (all bores)',severity:'critical'},
+    {text:'Surface finish Ra ≤ 0.8µm on mating faces',severity:'critical'},
+    {text:'Fastener torque log vs specification sheet',severity:'critical'},
+    {text:'Oil gallery pressure test at 6 bar',severity:'critical'},
+    {text:'Clearance check: piston-to-wall, bearing journals',severity:'major'},
+    {text:'Timing marks alignment verification',severity:'major'},
+    {text:'Cooling jacket flow test',severity:'major'},
+    {text:'No foreign objects / cleanliness sign-off',severity:'major'},
+    {text:'Visual inspection: no cracks, burrs, damage',severity:'minor'},
+    {text:'Labels, part numbers & traceability tags attached',severity:'minor'},
+   ],
+   team:[
+    {name:'Mike Hansen',role:'Assembly Lead',tasks:3},
+    {name:'Karen Tanaka',role:'Mechanical Technician',tasks:3},
+    {name:'Carlos Vega',role:'Mechanical Technician',tasks:4},
+   ]
+  },
+  {id:2,name:'Robotic Welding Cell',type:'Robotic cell setup',totalDays:28,
+   tasks:[
+    {desc:'Site survey & safety zone demarcation',resp:'Ana Petrova',start:0,dur:2,prog:100,status:'complete'},
+    {desc:'Foundation & anchor bolt installation',resp:'Ben Adams',start:2,dur:3,prog:100,status:'complete'},
+    {desc:'Robot arm mechanical installation (2 units)',resp:'Ana Petrova',start:5,dur:4,prog:70,status:'in progress'},
+    {desc:'Welding torch & wire feed system fit-up',resp:'Chris Wei',start:8,dur:3,prog:40,status:'in progress'},
+    {desc:'Safety fencing & light curtain install',resp:'Ben Adams',start:10,dur:2,prog:0,status:'not started'},
+    {desc:'PLC & SCADA panel wiring',resp:'Ana Petrova',start:11,dur:4,prog:0,status:'not started'},
+    {desc:'Robot programming & path simulation',resp:'Chris Wei',start:14,dur:5,prog:0,status:'not started'},
+    {desc:'Weld parameter calibration & test runs',resp:'Chris Wei',start:18,dur:3,prog:0,status:'not started'},
+    {desc:'Operator safety & HMI training',resp:'Ana Petrova',start:20,dur:3,prog:0,status:'not started'},
+    {desc:'Production trial (200 parts) & sign-off',resp:'Ben Adams',start:23,dur:3,prog:0,status:'not started'},
+   ],
+   checks:[
+    {text:'Robot reach envelope vs fixture clearance',severity:'critical'},
+    {text:'Weld bead geometry: width, penetration, crown',severity:'critical'},
+    {text:'Safety interlock function test (all zones)',severity:'critical'},
+    {text:'Ground clamp continuity & resistance',severity:'critical'},
+    {text:'TCP (tool centre point) calibration accuracy',severity:'major'},
+    {text:'Wire feed rate ±2% of set point',severity:'major'},
+    {text:'Shielding gas flow rate verification',severity:'major'},
+    {text:'Emergency stop response time < 100ms',severity:'critical'},
+    {text:'Visual weld inspection per AWS D1.1',severity:'major'},
+    {text:'Production rate vs cycle time target',severity:'minor'},
+   ],
+   team:[
+    {name:'Ana Petrova',role:'Project Lead',tasks:4},
+    {name:'Ben Adams',role:'Mechanical Engineer',tasks:3},
+    {name:'Chris Wei',role:'Controls & Welding Tech',tasks:3},
+   ]
+  },
+  {id:3,name:'Hydraulic Press Line',type:'Hydraulic system',totalDays:36,
+   tasks:[
+    {desc:'Hydraulic unit & reservoir installation',resp:'Frank Jensen',start:0,dur:3,prog:100,status:'complete'},
+    {desc:'High-pressure piping & manifold assembly',resp:'Yuki Adams',start:3,dur:5,prog:60,status:'in progress'},
+    {desc:'Cylinder & actuator mounting',resp:'Diego Morales',start:7,dur:4,prog:30,status:'in progress'},
+    {desc:'Valve block & solenoid wiring',resp:'Yuki Adams',start:10,dur:3,prog:0,status:'not started'},
+    {desc:'Pressure relief & safety valve set points',resp:'Frank Jensen',start:12,dur:2,prog:0,status:'not started'},
+    {desc:'Fill, bleed & flush hydraulic circuit',resp:'Diego Morales',start:14,dur:2,prog:0,status:'not started'},
+    {desc:'Leak test at 1.5× working pressure',resp:'Frank Jensen',start:15,dur:2,prog:0,status:'not started'},
+    {desc:'PLC sequence programming & commissioning',resp:'Yuki Adams',start:16,dur:5,prog:0,status:'not started'},
+    {desc:'Load testing & cycle time validation',resp:'Diego Morales',start:20,dur:4,prog:0,status:'not started'},
+    {desc:'Operator training & handover documentation',resp:'Frank Jensen',start:24,dur:3,prog:0,status:'not started'},
+   ],
+   checks:[
+    {text:'Pipe cleanliness flushing report (NAS 7 or better)',severity:'critical'},
+    {text:'Pressure test certificate at 1.5× WP',severity:'critical'},
+    {text:'Safety relief valve set & seal verified',severity:'critical'},
+    {text:'All fittings torqued to manufacturer spec',severity:'major'},
+    {text:'Fluid type & viscosity grade confirmed',severity:'major'},
+    {text:'Cycle time meets design spec ±5%',severity:'major'},
+    {text:'Temperature rise ≤ 30°C above ambient',severity:'major'},
+    {text:'No external leaks after 4-hour run test',severity:'critical'},
+    {text:'All hose ratings exceed working pressure × 4',severity:'major'},
+    {text:'E-stop & overload protection function test',severity:'critical'},
+   ],
+   team:[
+    {name:'Frank Jensen',role:'Hydraulics Lead',tasks:4},
+    {name:'Yuki Adams',role:'Piping Technician',tasks:3},
+    {name:'Diego Morales',role:'Mechanical Technician',tasks:3},
+   ]
+  }
+];
+let nextId=4, activeId=null;
+
+function totalTasks(t){return t.tasks.length}
+function overallProg(t){if(!t.tasks.length)return 0;return Math.round(t.tasks.reduce((a,x)=>a+x.prog,0)/t.tasks.length)}
+function daysReq(t){return t.tasks.reduce((a,x)=>Math.max(a,x.start+x.dur),0)}
+function critChecks(t){return t.checks.filter(c=>c.severity==='critical').length}
+
+function renderMetrics(){
+  const total=templates.length;
+  const allTasks=templates.reduce((a,t)=>a+t.tasks.length,0);
+  const avgProg=templates.length?Math.round(templates.reduce((a,t)=>a+overallProg(t),0)/templates.length):0;
+  const totalDays=templates.reduce((a,t)=>a+daysReq(t),0);
+  document.getElementById('metricRow').innerHTML=`
+    <div class="metric"><div class="metric-label">Templates</div><div class="metric-val">${total}</div><div class="metric-sub">assembly projects</div></div>
+    <div class="metric"><div class="metric-label">Total tasks</div><div class="metric-val">${allTasks}</div><div class="metric-sub">across all templates</div></div>
+    <div class="metric"><div class="metric-label">Avg progress</div><div class="metric-val">${avgProg}%</div><div class="metric-sub">overall completion</div></div>
+    <div class="metric"><div class="metric-label">Total duration</div><div class="metric-val">${totalDays}</div><div class="metric-sub">planned man-days</div></div>
+  `;
+}
+
+function renderGrid(){
+  const g=document.getElementById('tmplGrid');
+  g.innerHTML=templates.map(t=>{
+    const p=overallProg(t);
+    const icon=TYPE_ICONS[t.type]||'ti-box';
+    return `<div class="tmpl-card${t.id===activeId?' sel':''}" onclick="selectT(${t.id})">
+      <div class="tc-icon"><i class="ti ${icon}" aria-hidden="true"></i></div>
+      <div class="tc-name">${t.name}</div>
+      <div class="tc-type">${t.type}</div>
+      <div class="tc-stats">
+        <span class="badge b-blue">${t.tasks.length} tasks</span>
+        <span class="badge ${p===100?'b-green':p>0?'b-blue':'b-amber'}">${p}%</span>
+        <span class="badge b-teal">${daysReq(t)}d</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+        <div class="progress-wrap"><div class="progress-bar" style="width:${p}%"></div></div>
+        <span style="font-size:10px;color:var(--color-text-secondary);min-width:24px">${p}%</span>
+      </div>
+    </div>`;
+  }).join('')+`<div class="tmpl-card add-tmpl" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i><span>New template</span></div>`;
+}
+
+function selectT(id){
+  activeId=id;
+  renderGrid();
+  const t=templates.find(x=>x.id===id);
+  document.getElementById('tName').value=t.name;
+  document.getElementById('tTypeBadge').textContent=t.type;
+  document.getElementById('tTypeBadge').className='badge b-blue';
+  renderTasks(t);renderChecks(t);renderGantt(t);renderTeam(t);
+  document.getElementById('editorPanel').classList.add('open');
+  switchTabByName('tasks');
+}
+
+function renderTasks(t){
+  document.getElementById('taskList').innerHTML=t.tasks.map((tk,i)=>`
+    <div class="task-row">
+      <div class="tn">${i+1}</div>
+      <input value="${tk.desc}" placeholder="Task description" oninput="t_update(${i},'desc',this.value)">
+      <input value="${tk.resp}" placeholder="Person" oninput="t_update(${i},'resp',this.value)">
+      <input type="number" value="${tk.start}" min="0" oninput="t_update(${i},'start',+this.value);refreshGantt()">
+      <input type="number" value="${tk.dur}" min="1" oninput="t_update(${i},'dur',+this.value);refreshGantt()">
+      <select onchange="t_update(${i},'status',this.value);t_update(${i},'prog',+(this.options[this.selectedIndex].dataset.p));refreshAll()">
+        ${['not started','in progress','complete','on hold'].map(s=>`<option value="${s}" data-p="${s==='complete'?100:s==='in progress'?50:0}" ${tk.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm" onclick="removeTask(${i})" style="padding:4px;border:none;background:none;color:var(--color-text-secondary);cursor:pointer" aria-label="Remove task"><i class="ti ti-x" style="font-size:14px"></i></button>
+    </div>`).join('');
+}
+
+function t_update(i,k,v){const t=templates.find(x=>x.id===activeId);if(t){t.tasks[i][k]=v;}}
+function refreshAll(){const t=templates.find(x=>x.id===activeId);if(t){renderGrid();renderMetrics();renderGantt(t);}}
+function refreshGantt(){const t=templates.find(x=>x.id===activeId);if(t)renderGantt(t);}
+
+function addTask(){
+  const t=templates.find(x=>x.id===activeId);
+  const lastEnd=t.tasks.reduce((a,x)=>Math.max(a,x.start+x.dur),0);
+  t.tasks.push({desc:'',resp:'',start:lastEnd,dur:2,prog:0,status:'not started'});
+  renderTasks(t);renderGrid();renderMetrics();renderGantt(t);
+}
+function removeTask(i){const t=templates.find(x=>x.id===activeId);t.tasks.splice(i,1);renderTasks(t);renderGrid();renderMetrics();renderGantt(t);}
+
+function renderChecks(t){
+  document.getElementById('checkList').innerHTML=t.checks.map((c,i)=>`
+    <div class="check-row">
+      <div class="chk"></div>
+      <input value="${c.text}" placeholder="Checkpoint description" oninput="c_update(${i},'text',this.value)">
+      <select onchange="c_update(${i},'severity',this.value)" style="width:80px;font-size:12px;padding:5px 6px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none">
+        ${['critical','major','minor'].map(s=>`<option value="${s}" ${c.severity===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm" onclick="removeCheck(${i})" style="padding:4px;border:none;background:none;color:var(--color-text-secondary);cursor:pointer" aria-label="Remove"><i class="ti ti-x" style="font-size:14px"></i></button>
+    </div>`).join('');
+}
+function c_update(i,k,v){const t=templates.find(x=>x.id===activeId);if(t)t.checks[i][k]=v;}
+function addCheck(){const t=templates.find(x=>x.id===activeId);t.checks.push({text:'',severity:'major'});renderChecks(t);}
+function removeCheck(i){const t=templates.find(x=>x.id===activeId);t.checks.splice(i,1);renderChecks(t);}
+
+function renderGantt(t){
+  const maxDay=Math.max(...t.tasks.map(x=>x.start+x.dur),1);
+  const sevBadge=s=>s==='critical'?'<span class="badge b-red">critical</span>':s==='major'?'<span class="badge b-amber">major</span>':'<span class="badge b-teal">minor</span>';
+  document.getElementById('ganttView').innerHTML=`
+    <div class="sec-hd">Project schedule — ${daysReq(t)} days total</div>
+    <div class="gantt-wrap">
+      <table class="gantt-tbl" aria-label="Gantt chart for ${t.name}">
+        <colgroup><col style="width:30%"><col style="width:12%"><col style="width:10%"><col style="width:10%"><col style="width:38%"></colgroup>
+        <thead><tr>
+          <th>Task</th><th>Person</th><th>Start</th><th>Duration</th><th>Timeline (days)</th>
+        </tr></thead>
+        <tbody>${t.tasks.map(tk=>{
+          const left=Math.round(tk.start/maxDay*100);
+          const width=Math.max(Math.round(tk.dur/maxDay*100),2);
+          const progW=Math.round(width*tk.prog/100);
+          const sc=tk.status==='complete'?'b-green':tk.status==='in progress'?'b-blue':tk.status==='on hold'?'b-red':'b-amber';
+          return `<tr>
+            <td style="font-size:12px;color:var(--color-text-primary)">${tk.desc||'—'}</td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">${tk.resp||'—'}</td>
+            <td style="font-size:11px">Day ${tk.start}</td>
+            <td style="font-size:11px">${tk.dur}d</td>
+            <td><div class="gbar-wrap"><div class="gbar" style="left:${left}%;width:${width}%"></div><div class="gbar-prog" style="left:${left}%;width:${progW}%"></div></div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <div class="sec-hd" style="margin-top:1rem">Quality checkpoints (${t.checks.length})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${t.checks.map(c=>`<span class="badge ${c.severity==='critical'?'b-red':c.severity==='major'?'b-amber':'b-teal'}" style="font-size:11px;padding:3px 8px">${sevBadge(c.severity)} ${c.text}</span>`).join('')}</div>
+  `;
+}
+
+function renderTeam(t){
+  document.getElementById('teamList').innerHTML=t.team.map((m,i)=>`
+    <div style="display:grid;grid-template-columns:34px 1fr 1fr 30px;gap:8px;align-items:center;margin-bottom:8px">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--blue-light);color:var(--blue-text);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center">${m.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+      <input value="${m.name}" placeholder="Name" oninput="m_update(${i},'name',this.value)" style="font-size:13px;padding:5px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none">
+      <input value="${m.role}" placeholder="Role" oninput="m_update(${i},'role',this.value)" style="font-size:13px;padding:5px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);outline:none">
+      <button class="btn btn-sm" onclick="removeMember(${i})" style="padding:4px;border:none;background:none;color:var(--color-text-secondary);cursor:pointer" aria-label="Remove"><i class="ti ti-x" style="font-size:14px"></i></button>
+    </div>`).join('');
+}
+function m_update(i,k,v){const t=templates.find(x=>x.id===activeId);if(t)t.team[i][k]=v;}
+function addMember(){const t=templates.find(x=>x.id===activeId);t.team.push({name:'',role:'',tasks:0});renderTeam(t);}
+function removeMember(i){const t=templates.find(x=>x.id===activeId);t.team.splice(i,1);renderTeam(t);}
+
+function updateName(v){const t=templates.find(x=>x.id===activeId);if(t){t.name=v;renderGrid();renderMetrics();}}
+
+function duplicateT(){
+  const t=templates.find(x=>x.id===activeId);
+  const c={...JSON.parse(JSON.stringify(t)),id:nextId++,name:t.name+' (copy)'};
+  templates.push(c);renderGrid();renderMetrics();selectT(c.id);
+}
+function deleteT(){
+  if(templates.length<=1){return;}
+  templates=templates.filter(x=>x.id!==activeId);
+  activeId=null;
+  document.getElementById('editorPanel').classList.remove('open');
+  renderGrid();renderMetrics();
+}
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tpan').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('tab-'+name).classList.add('on');
+}
+function switchTabByName(name){
+  const tabs=document.querySelectorAll('.tab');
+  const map={tasks:0,quality:1,gantt:2,team:3};
+  switchTab(name,tabs[map[name]||0]);
+}
+
+function openModal(){document.getElementById('modalBg').classList.add('open');document.getElementById('mName').focus();}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');document.getElementById('mName').value='';}
+
+function createT(){
+  const name=document.getElementById('mName').value.trim()||'New Assembly Template';
+  const type=document.getElementById('mType').value;
+  const days=parseInt(document.getElementById('mDays').value)||30;
+  const half=Math.floor(days/2);
+  const t={id:nextId++,name,type,totalDays:days,
+    tasks:[
+      {desc:'Receive & inspect components vs BOM',resp:'Technician A',start:0,dur:2,prog:0,status:'not started'},
+      {desc:'Pre-assembly surface preparation',resp:'Technician A',start:2,dur:2,prog:0,status:'not started'},
+      {desc:'Primary sub-assembly build',resp:'Technician B',start:4,dur:Math.round(days*0.3),prog:0,status:'not started'},
+      {desc:'Main assembly integration',resp:'Technician B',start:4+Math.round(days*0.3),dur:Math.round(days*0.25),prog:0,status:'not started'},
+      {desc:'Functional & leak / load test',resp:'Technician A',start:half,dur:3,prog:0,status:'not started'},
+      {desc:'Quality inspection & documentation',resp:'QC Lead',start:half+3,dur:2,prog:0,status:'not started'},
+      {desc:'Operator training & handover',resp:'QC Lead',start:half+5,dur:2,prog:0,status:'not started'},
+    ],
+    checks:[
+      {text:'Incoming parts dimensional check vs drawing',severity:'critical'},
+      {text:'Torque verification on all critical fasteners',severity:'critical'},
+      {text:'Functional test at rated operating conditions',severity:'critical'},
+      {text:'No visible defects, burrs, or damage',severity:'major'},
+      {text:'Cleanliness & foreign object exclusion',severity:'major'},
+      {text:'Labels, serial numbers & traceability applied',severity:'minor'},
+    ],
+    team:[
+      {name:'Technician A',role:'Assembly Technician',tasks:3},
+      {name:'Technician B',role:'Assembly Technician',tasks:2},
+      {name:'QC Lead',role:'Quality Control',tasks:2},
+    ]
+  };
+  templates.push(t);closeModal();renderGrid();renderMetrics();selectT(t.id);
+}
+
+renderMetrics();renderGrid();
+</script>
